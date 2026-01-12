@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Beginner's Complete Guide to Data Annotation in Machine Learning</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #a5b4fc;
+            --secondary: #0ea5e9;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-card-hover: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border: #334155;
+            --gradient-1: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
+            --gradient-2: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.7;
+            font-size: 16px;
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background: white;
+                color: #1a1a1a;
+                font-size: 11pt;
+                line-height: 1.5;
+            }
+            
+            .hero {
+                background: #6366f1 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                padding: 40px 20px !important;
+                min-height: auto !important;
+            }
+            
+            .container {
+                max-width: 100% !important;
+                padding: 0 20px !important;
+            }
+            
+            .part {
+                background: #f8f9fa !important;
+                border: 1px solid #dee2e6 !important;
+                page-break-inside: avoid;
+                margin-bottom: 20px !important;
+            }
+            
+            .part-header {
+                background: #6366f1 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            table {
+                font-size: 10pt;
+            }
+            
+            .toc {
+                page-break-after: always;
+            }
+            
+            h2 {
+                page-break-after: avoid;
+            }
+            
+            .code-block {
+                background: #f1f3f4 !important;
+                border: 1px solid #dee2e6 !important;
+                color: #1a1a1a !important;
+            }
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: var(--gradient-1);
+            padding: 80px 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 0.5;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 2.75rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+        }
+
+        .hero .subtitle {
+            font-size: 1.25rem;
+            opacity: 0.95;
+            font-weight: 400;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .hero .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 0.875rem;
+            margin-top: 24px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        /* Table of Contents */
+        .toc {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 32px;
+            margin: -60px auto 48px;
+            position: relative;
+            z-index: 10;
+            border: 1px solid var(--border);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .toc h2 {
+            font-size: 1.5rem;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toc h2::before {
+            content: '📑';
+        }
+
+        .toc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 12px;
+        }
+
+        .toc-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: var(--bg-dark);
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .toc-item:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--primary);
+            transform: translateX(4px);
+        }
+
+        .toc-number {
+            width: 28px;
+            height: 28px;
+            background: var(--gradient-2);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .toc-title {
+            font-size: 0.9rem;
+        }
+
+        /* Parts/Sections */
+        .part {
+            background: var(--bg-card);
+            border-radius: 16px;
+            margin-bottom: 32px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .part-header {
+            background: var(--gradient-2);
+            padding: 24px 32px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .part-number {
+            font-size: 0.875rem;
+            opacity: 0.8;
+            font-weight: 500;
+        }
+
+        .part-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .part-content {
+            padding: 32px;
+        }
+
+        /* Typography */
+        h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 32px 0 16px;
+            color: var(--primary-light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h3:first-child {
+            margin-top: 0;
+        }
+
+        h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 24px 0 12px;
+            color: var(--text-primary);
+        }
+
+        p {
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+        }
+
+        strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* Highlight Box */
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+            border-left: 4px solid var(--primary);
+            padding: 20px 24px;
+            border-radius: 0 12px 12px 0;
+            margin: 24px 0;
+        }
+
+        .highlight-box.warning {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(239, 68, 68, 0.1) 100%);
+            border-left-color: var(--warning);
+        }
+
+        .highlight-box.success {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(14, 165, 233, 0.1) 100%);
+            border-left-color: var(--success);
+        }
+
+        .highlight-box p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Tables */
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 20px 0;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        thead {
+            background: var(--bg-dark);
+        }
+
+        th {
+            padding: 14px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--primary-light);
+            border-bottom: 2px solid var(--primary);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        /* Code Blocks */
+        .code-block {
+            background: #0d1117;
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            border: 1px solid var(--border);
+        }
+
+        .code-block pre {
+            margin: 0;
+            white-space: pre;
+        }
+
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--bg-dark);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            color: var(--accent);
+        }
+
+        /* Lists */
+        ul, ol {
+            margin: 16px 0;
+            padding-left: 24px;
+            color: var(--text-secondary);
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        li::marker {
+            color: var(--primary);
+        }
+
+        /* Emoji Headers */
+        .emoji-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 28px 0 16px;
+            color: var(--text-primary);
+        }
+
+        .emoji-header .emoji {
+            font-size: 1.5rem;
+        }
+
+        /* Checklist */
+        .checklist {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .checklist li {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 8px 0;
+        }
+
+        .checklist li::before {
+            content: '✅';
+            flex-shrink: 0;
+        }
+
+        /* Career Path Diagram */
+        .career-path {
+            background: var(--bg-dark);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+            border: 1px solid var(--border);
+        }
+
+        .career-level {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .career-level:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .career-level span {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+        }
+
+        .career-level span:first-child {
+            text-align: left;
+        }
+
+        .career-level span:last-child {
+            text-align: right;
+        }
+
+        .level-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary-light);
+            font-weight: 600;
+        }
+
+        /* Pipeline Diagram */
+        .pipeline {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            justify-content: center;
+            margin: 24px 0;
+        }
+
+        .pipeline-step {
+            background: var(--bg-dark);
+            padding: 16px 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid var(--border);
+            min-width: 120px;
+        }
+
+        .pipeline-step.highlight {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .pipeline-arrow {
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+
+        /* Quick Reference */
+        .quick-ref {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 24px 0;
+        }
+
+        .quick-ref-card {
+            background: var(--bg-dark);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .quick-ref-card h4 {
+            color: var(--primary-light);
+            margin-top: 0;
+            margin-bottom: 16px;
+            font-size: 1rem;
+        }
+
+        .quick-ref-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dotted var(--border);
+            font-size: 0.875rem;
+        }
+
+        .quick-ref-item:last-child {
+            border-bottom: none;
+        }
+
+        .quick-ref-item span:first-child {
+            color: var(--text-primary);
+        }
+
+        .quick-ref-item span:last-child {
+            color: var(--text-muted);
+        }
+
+        /* Resources */
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .resource-card {
+            background: var(--bg-dark);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            transition: all 0.2s ease;
+        }
+
+        .resource-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .resource-card h4 {
+            margin-top: 0;
+            font-size: 1rem;
+        }
+
+        .resource-card p {
+            font-size: 0.875rem;
+            margin-bottom: 12px;
+        }
+
+        .resource-card a {
+            color: var(--secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .resource-card a:hover {
+            text-decoration: underline;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 48px 24px;
+            background: var(--bg-card);
+            margin-top: 48px;
+            border-top: 1px solid var(--border);
+        }
+
+        .footer p {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .footer .version {
+            margin-top: 8px;
+            font-size: 0.75rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero {
+                padding: 60px 20px;
+                min-height: 300px;
+            }
+
+            .toc {
+                margin: -40px 16px 32px;
+                padding: 24px;
+            }
+
+            .part-content {
+                padding: 24px;
+            }
+
+            .part-header {
+                padding: 20px 24px;
+            }
+
+            .pipeline {
+                flex-direction: column;
+            }
+
+            .pipeline-arrow {
+                transform: rotate(90deg);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="hero-content">
+            <h1>A Beginner's Complete Guide to<br>Data Annotation in Machine Learning</h1>
+            <p class="subtitle">Master the foundational skill that powers modern AI systems — from basic concepts to career advancement</p>
+            <span class="badge">📚 Comprehensive Guide • 14 Parts • Interview Ready</span>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Table of Contents -->
+        <nav class="toc">
+            <h2>Table of Contents</h2>
+            <div class="toc-grid">
+                <a href="#part1" class="toc-item">
+                    <span class="toc-number">01</span>
+                    <span class="toc-title">What is Data Annotation?</span>
+                </a>
+                <a href="#part2" class="toc-item">
+                    <span class="toc-number">02</span>
+                    <span class="toc-title">Types of Annotation</span>
+                </a>
+                <a href="#part3" class="toc-item">
+                    <span class="toc-number">03</span>
+                    <span class="toc-title">The Annotation Workflow</span>
+                </a>
+                <a href="#part4" class="toc-item">
+                    <span class="toc-number">04</span>
+                    <span class="toc-title">Key Concepts & Terminology</span>
+                </a>
+                <a href="#part5" class="toc-item">
+                    <span class="toc-number">05</span>
+                    <span class="toc-title">SOPs — A Deep Dive</span>
+                </a>
+                <a href="#part6" class="toc-item">
+                    <span class="toc-number">06</span>
+                    <span class="toc-title">Data Bias & Ethics</span>
+                </a>
+                <a href="#part7" class="toc-item">
+                    <span class="toc-number">07</span>
+                    <span class="toc-title">Data Security & Privacy</span>
+                </a>
+                <a href="#part8" class="toc-item">
+                    <span class="toc-number">08</span>
+                    <span class="toc-title">Automation & Active Learning</span>
+                </a>
+                <a href="#part9" class="toc-item">
+                    <span class="toc-number">09</span>
+                    <span class="toc-title">Popular Annotation Tools</span>
+                </a>
+                <a href="#part10" class="toc-item">
+                    <span class="toc-number">10</span>
+                    <span class="toc-title">Career Paths</span>
+                </a>
+                <a href="#part11" class="toc-item">
+                    <span class="toc-number">11</span>
+                    <span class="toc-title">Interview Preparation</span>
+                </a>
+                <a href="#part12" class="toc-item">
+                    <span class="toc-number">12</span>
+                    <span class="toc-title">The ML Pipeline</span>
+                </a>
+                <a href="#part13" class="toc-item">
+                    <span class="toc-number">13</span>
+                    <span class="toc-title">Learning Resources</span>
+                </a>
+                <a href="#part14" class="toc-item">
+                    <span class="toc-number">14</span>
+                    <span class="toc-title">Quick Reference Cheat Sheet</span>
+                </a>
+            </div>
+        </nav>
+
+        <!-- Part 1 -->
+        <section class="part" id="part1">
+            <div class="part-header">
+                <div>
+                    <span class="part-number">Part 1</span>
+                    <h2>What is Data Annotation?</h2>
+                </div>
+            </div>
+            <div class="part-content">
+                <p><strong>Data annotation</strong> is the process of labeling raw data (images, text, audio, video) so that machines can learn from it. Think of it as teaching an Artificial Intelligence (AI) model by providing it with carefully prepared examples.</p>
+
+                <div class="highlight-box">
+                    <p><strong>Why it matters:</strong> Machine Learning models are only as good as the data they learn from. Without properly labeled data, AI cannot perform critical functions like recognizing faces, understanding speech, or driving autonomous vehicles. Annotation is the foundational step for all supervised machine learning.</p>
+                </div>
+
+                <h3>🐱 Simple Example: Teaching an AI to Recognize Cats</h3>
+                <ol>
+                    <li><strong>Collect</strong> 10,000 images containing cats.</li>
+                    <li><strong>Annotate:</strong> Annotators draw boxes around every cat and label them "cat".</li>
+                    <li><strong>Train:</strong> The AI processes the labeled data and learns the visual patterns that define a "cat".</li>
+                    <li><strong>Infer:</strong> The AI can then identify cats in new, unseen images.</li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- Part 2 -->
+        <section class="part" id="part2">
+            <div class="part-header">
+                <div>
+                    <span class="part-number">Part 2</span>
+                    <h2>Types of Annotation</h2>
+                </div>
+            </div>
+            <div class="part-content">
+                <p>Annotation techniques vary significantly based on the type of data being labeled.</p>
+
+                <div class="emoji-header">
+                    <span class="emoji">🖼️</span>
+                    <span>Image Annotation</span>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Technique</th>
+                                <th>What It Is</th>
+                                <th>Primary Use Case</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Bounding Box</strong></td>
+                                <td>Drawing rectangular frames around objects</td>
+                                <td>Object detection (cars, people, products)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Polygon</strong></td>
+                                <td>Drawing precise, multi-sided shapes around irregular objects</td>
+                                <td>Autonomous vehicles, complex medical imaging</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Semantic Segmentation</strong></td>
+                                <td>Labeling every pixel with a specific class</td>
+                                <td>Self-driving cars for environmental understanding</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Instance Segmentation</strong></td>
+                                <td>Semantic Segmentation + distinguishing individual objects</td>
+                                <td>Counting individual people in crowds</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Keypoint/Landmark</strong></td>
+                                <td>Marking specific, precise points on an object</td>
+                                <td>Facial recognition, human pose estimation</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Polyline</strong></td>
+                                <td>Drawing lines along a path or boundary</td>
+                                <td>Lane detection for vehicles, mapping roads</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="emoji-header">
+                    <span class="emoji">📝</span>
+                    <span>Text Annotation</span>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Technique</th>
+                                <th>What It Is</th>
+                                <th>Primary Use Case</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Named Entity Recognition (NER)</strong></td>
+                                <td>Identifying names, places, dates, organizations</td>
+                                <td>Powering chatbots, search engines</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Sentiment Analysis</strong></td>
+                                <td>Labeling text as positive, negative, or neutral</td>
+                                <td>Customer feedback, social media trends</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Intent Classification</strong></td>
+                                <td>Identifying the goal a user is trying to perform</td>
+                                <td>Virtual assistants (Siri, Alexa)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Text Classification</strong></td>
+                                <td>Categorizing documents into predefined topics</td>
+                                <td>Spam detection, content organization</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Relationship Extraction</strong></td>
+                                <td>Identifying how entities in text are related</td>
+                                <td>Building knowledge graphs</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="emoji-header">
+                    <span class="emoji">🎵</span>
+                    <span>Audio Annotation</span>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Technique</th>
+                                <th>What It Is</th>
+                                <th>Primary Use Case</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Transcription</strong></td>
+                                <td>Converting spoken words into text</td>
+                                <td>Voice assistants, video subtitles</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Speaker Diarization</strong></td>
+                                <td>Identifying who is speaking when</td>
+                                <td>Meeting transcription and analytics</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Sound Classification</strong></td>
+                                <td>Labeling non-speech sounds</td>
+                                <td>Security systems, environmental monitoring</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Emotion Detection</strong></td>
+                                <td>Labeling emotional tone of speaker</td>
+                                <td>Call center analytics</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="emoji-header">
+                    <span class="emoji">🎬</span>
+                    <span>Video & 3D Point Cloud Annotation</span>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data Type</th>
+                                <th>Technique</th>
+                                <th>What It Is</th>
+                                <th>Use Case</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Video</td>
+                                <td><strong>Frame-by-frame</strong></td>
+                                <td>Labeling objects in every frame</td>
+                                <td>Action recognition</td>
+                            </tr>
+                            <tr>
+                                <td>Video</td>
+                                <td><strong>Object Tracking</strong></td>
+                                <td>Following objects across frames</td>
+                                <td>Sports analytics, surveillance</td>
+                            </tr>
+                            <tr>
+                                <td>Video</td>
+                                <td><strong>Temporal Annotation</strong></td>
+                                <td>Marking event start/end times</td>
+                                <td>Activity detection</td>
+                            </tr>
+                            <tr>
+                                <td>3D Point Cloud</td>
+                                <td><strong>3D Bounding Cuboids</strong></td>
+                                <td>Boxes in 3D space on LiDAR data</td>
+                                <td>Autonomous vehicles, robotics</td>
+                            </tr>
+                            <tr>
+                                <td>3D Point Cloud</td>
+                                <td><strong>3D Segmentation</strong></td>
+                                <td>Labeling each point in the cloud</td>
+                                <td>Detailed scene understanding</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Part 3 -->
+        <section class="part" id="part3">
+            <div class="part-header">
+                <div>
+                    <span class="part-number">Part 3</span>
+                    <h2>The Annotation Workflow</h2>
+                </div>
+            </div>
+            <div class="part-content">
+                <p>The process from raw data to model-ready labels follows a structured five-step workflow:</p>
+
+                <div class="code-block">
+<pre>1. PROJECT SETUP
+   └── Define the taxonomy (the complete set of labels to be used)
+   └── Create clear annotation guidelines (Standard Operating Procedures - SOPs)
+   └── Select and configure appropriate annotation tools
+
+2. DATA PREPARATION
+   └── Collect the initial raw data
+   └── Clean, de-duplicate, and organize the data
+   └── Split the data into manageable batches for annotators
+
+3. ANNOTATION
+   └── Annotators apply labels to the data according to the SOPs
+   └── Strictly follow all guidelines
+   └── Flag ambiguous or unusual examples (edge cases) for review
+
+4. QUALITY ASSURANCE (QA)
+   └── Review a subset of annotations for accuracy
+   └── Measure Inter-Annotator Agreement (IAA) to check consistency
+   └── Calculate quality metrics (e.g., IoU, precision, recall)
+   └── Send inaccurate batches back for correction and recalibration
+
+5. DELIVERY
+   └── Export the final dataset in required format (JSON, XML, COCO)
+   └── Validate the integrity of the data files
+   └── Hand off to Machine Learning engineers</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Part 4 -->
+        <section class="part" id="part4">
+            <div class="part-header">
+                <div>
+                    <span class="part-number">Part 4</span>
+                    <h2>Key Concepts and Terminology</h2>
+                </div>
+            </div>
+            <div class="part-content">
+                <h3>📊 Quality Metrics</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th>What It Measures</th>
+                                <th>Good Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>IoU (Intersection over Union)</strong></td>
+                                <td>Overlap between annotation and ground truth</td>
+                                <td>0.7+ for object detection</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Inter-Annotator Agreement (IAA)</strong></td>
+                                <td>Consistency between different annotators</td>
+                                <td>High = clear guidelines</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Precision</strong></td>
+                                <td>Of items labeled X, how many were actually X?</td>
+                                <td>95/100 labeled "cat" were cats</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Recall</strong></td>
+                                <td>Of all actual X's, how many did you find?</td>
+                                <td>Found 90/100 actual cats</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>📖 Important Terminology</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Term</th>
+                                <th>Definition</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Ground Truth</strong></td>
+                                <td>The correct, verified, final labels the ML model trains against</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Taxonomy</strong></td>
+                                <td>The structured, hierarchical list of all possible labels</td>
+                            </tr>
+                            <tr>
+                                <td><strong>SOP</strong></td>
+                                <td>Standard Operating Procedure — detailed annotation instructions</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Edge Case</strong></td>
+                                <td>Unusual or ambiguous example not clearly covered by SOP</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Consensus</strong></td>
+                                <td>Multiple annotators agreeing on a difficult label</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Calibration</strong></td>
+                                <td>Aligning annotators' understanding for consistency</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Part 5 -->
+        <section class="part" id="part5">
+            <div class="part-header">
+                <div>
+                    <span class="part-number">Part 5</span>
+                    <h2>Standard Operating Procedures (SOPs) — A Deep Dive</h2>
+                </div>
+            </div>
+            <div class="part-content">
+                <p>SOPs are the rulebook that governs every annotation decision. Well-written SOPs eliminate ambiguity and ensure consistency across thousands of annotations.</p>
+
+                <h3>📋 Components of a Good SOP</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Component</th>
+                                <th>Description</th>
+                                <th>Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Scope</strong></td>
+                                <td>What is/isn't included</td>
+                                <td>"Label all vehicles. Do NOT label pedestrians."</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Label Definitions</strong></td>
+                                <td>Clear, unambiguous definitions</td>
+                                <td>"Car: Four-wheeled motor vehicle for passengers"</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Visual Examples</strong></td>
+                                <td>Correct and incorrect samples</td>
+                                <td>✅ Tight box ❌ Box cuts off wheels</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Edge Case Rules</strong></td>
+                                <td>Handling unusual situations</td>
+                                <td>See occlusion rules below</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Escalation Protocol</strong></td>
+                                <td>When to flag for review</td>
+                                <td>"If unsure after 30 seconds, flag for QA"</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>🔍 Occlusion Rules (Partially Hidden Objects)</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Occlusion Level</th>
+                                <th>Rule</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>0-25% occluded</strong></td>
+                                <td>Label normally with full bounding box</td>
+                            </tr>
+                            <tr>
+                                <td><strong>25-50% occluded</strong></td>
+                                <td>Label with "partially_occluded" attribute</td>
+                            </tr>
+                            <tr>
+                                <td><strong>50-75% occluded</strong></td>
+                                <td>Label only if you can confidently identify the class</td>
+                            </tr>
+                            <tr>
+                                <td><strong>&gt;75% occluded</strong></td>
+                                <td>Do NOT label unless rules state otherwise</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>✂️ Truncation Rules (Cut Off by Image Edge)</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Situation</th>
+                                <th>Rule</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Object partially outside frame</td>
+                                <td>Draw box to edge; add "truncated" attribute</td>
+                            </tr>
+                            <tr>
+                                <td>Less than 10% visible</td>
+                                <td>Do NOT label</td>
+                            </tr>
+                            <tr>
+                                <td>Clearly identifiable despite truncation</td>
+                                <td>Label with truncation attribute</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>📐 Boundary Rules</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rule</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Tight fit</strong></td>
+                                <td>Boxes as tight as possible while containing entire object</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Include shadows?</strong></td>
+                                <td>Generally NO, unless SOP states otherwise</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Include reflections?</strong></td>
+                                <td>Generally NO — label actual object only</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>📄 Example SOP Excerpt</h3>
+                <div class="code-block">
+<pre>PROJECT: Urban Vehicle Detection v2.1
+LAST UPDATED: January 2026
+
+LABEL: car
+DEFINITION: A four-wheeled motor vehicle designed for passenger transport.
+INCLUDES: Sedans, hatchbacks, coupes, station wagons, SUVs under 5 meters.
+EXCLUDES: Pickup trucks (label as "truck"), vans, buses, motorcycles.
+
+BOUNDING BOX RULES:
+- Draw box around entire visible vehicle including mirrors.
+- Do NOT include shadows or reflections.
+- For parked cars with open doors, include the door in the box.
+
+OCCLUSION:
+- Label if >40% of vehicle is visible.
+- Add attribute: occluded=true if any part is hidden.
+
+EDGE CASES:
+- Toy cars: Do NOT label (not real vehicles).
+- Cars on billboards/posters: Do NOT label (2D representations).
+- Cars visible through windows: Label only if clearly real, not reflection.
+- Emergency vehicles: Label as "car" but add attribute: emergency=true.</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Part 6 -->
+        <section class="part" id="part6">
+            <div class="part-header">
+                <div>
+                    <span class="part-number">Part 6</span>
+                    <h2>Data Bias and Ethical Annotation</h2>
+                </div>
+            </div>
+            <div class="part-content">
+                <p>As AI systems increasingly impact people's lives, the ethical responsibility of annotation has become critical. <strong>Biased training data leads to biased AI systems</strong> that can cause real-world harm.</p>
+
+                <h3>⚠️ Understanding Annotation Bias</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Bias Type</th>
+                                <th>Description</th>
+                                <th>Real-World Impact</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Selection Bias</strong></td>
+                                <td>Data doesn't represent full diversity</td>
+                                <td>Facial recognition fails on certain skin tones</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Label Bias</strong></td>
+                                <td>Inconsistent labels based on assumptions</td>
+                                <td>Sentiment analysis misinterprets dialects</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Confirmation Bias</strong></td>
+                                <td>Seeing what you expect, not what's there</td>
+                                <td>Medical imaging misses unusual cases</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Cultural Bias</strong></td>
+                                <td>One culture's view treated as universal</td>
+                                <td>Gesture recognition misinterprets signals</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>🛡️ Mitigation Strategies</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Strategy</th>
+                                <th>Implementation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Diverse Annotator Pool</strong></td>
+                                <td>Recruit from varied demographic and cultural backgrounds</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Blind Annotation</strong></td>
+                                <td>Remove identifying info when not relevant</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Rotating QA Groups</strong></td>
+                                <td>Ensure reviewers represent diverse perspectives</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Explicit Bias Guidelines</strong></td>
+                                <td>Include anti-bias rules in SOPs with examples</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Regular Bias Audits</strong></td>
+                                <td>Analyze labeled data for demographic imbalances</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="highlight-box success">
+                    <h4>Ethical Principles for Annotators</h4>
+                    <ol>
+                        <li><strong>Label what you see, not what you assume.</strong></li>
+                        <li><strong>Apply rules consistently</strong> regardless of who/what is depicted.</li>
+                        <li><strong>Flag your uncertainty</strong> — escalate if bias might influence you.</li>
+                        <li><strong>Respect data subjects</strong> — real people may be affected.</li>
+                        <li><strong>Report systematic issues</strong> if SOPs encourage biased outcomes.</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <!-- Part 7 -->
+        <section class="part" id="part7">
+            <div class="part-header">
+                <div>
+                    <span class="part-number">Part 7</span>
+                    <h2>Data Security and Privacy (PII/PHI)</h2>
+                </div>
+            </div>
+            <div class="part-content">
+                <p>Annotation projects frequently involve sensitive data. Understanding privacy requirements is essential for professional annotators.</p>
+
+                <h3>🔐 Key Privacy Concepts</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Term</th>
+                                <th>Definition</th>
+                                <th>Examples</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>PII</strong></td>
+                                <td>Personally Identifiable Information</td>
+                                <td>Names, emails, phone numbers, faces, license plates</td>
+                            </tr>
+                            <tr>
+                                <td><strong>PHI</strong></td>
+                                <td>Protected Health Information</td>
+                                <td>Medical records, diagnoses, prescriptions</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Sensitive Data</strong></td>
+                                <td>Special categories (GDPR)</td>
+                                <td>Race, religion, political opinions, biometrics</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>🌍 Compliance Frameworks</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Framework</th>
+                                <th>Region</th>
+                                <th>Key Requirements</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>GDPR</strong></td>
+                                <td>European Union</td>
+                                <td>Consent, right to deletion, breach notification</td>
+                            </tr>
+                            <tr>
+                                <td><strong>HIPAA</strong></td>
+                                <td>US Healthcare</td>
+                                <td>Access controls, audit trails, encryption</td>
+                            </tr>
+                            <tr>
+                                <td><strong>CCPA</strong></td>
+                                <td>California, USA</td>
+                                <td>Right to know, delete, opt-out</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>✅ Best Practices for Annotators</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Practice</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Need-to-know access</strong></td>
+                                <td>Only access data required for your task</td>
+                            </tr>
+                            <tr>
+                                <td><strong>No local storage</strong></td>
+                                <td>Never download data to personal devices</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Secure environment</strong></td>
+                                <td>Work only on approved computers/networks</td>
+                            </tr>
+                            <tr>
+                                <td><strong>No sharing</strong></td>
+                                <td>Never discuss data with unauthorized people</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Incident reporting</strong></td>
+                                <td>Immediately report suspected breaches</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>🔒 Data Anonymization Techniques</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Technique</th>
+                                <th>Description</th>
+                                <th>Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Redaction</strong></td>
+                                <td>Completely removing info</td>
+                                <td>Blacking out names</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Masking</strong></td>
+                                <td>Replacing with placeholders</td>
+                                <td>john@email.com → j***@e***.com</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Pseudonymization</strong></td>
+                                <td>Consistent fake identifiers</td>
+                                <td>"John Smith" → "Person_A"</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Generalization</strong></td>
+                                <td>Reducing precision</td>
+                                <td>Age "34" → "30-40"</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Blurring</strong></td>
+                                <td>Obscuring visual info</td>
+                                <td>Blurring faces/plates</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Part 8 -->
+        <section class="part" id="part8">
+            <div class="part-header">
+                <div>
+                    <span class="part-number">Part 8</span>
+                    <h2>Annotation Automation and Active Learning</h2>
+                </div>
+            </div>
+            <div class="part-content">
+                <p>Modern annotation increasingly combines human expertise with machine assistance to improve efficiency and reduce costs.</p>
+
+                <h3>🤖 Key Automation Concepts</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Concept</th>
+                                <th>Definition</th>
+                                <th>Benefit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Pre-labeling</strong></td>
+                                <td>ML model generates initial labels for human review</td>
+                                <td>Reduces time by 40-70%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Active Learning</strong></td>
+                                <td>Model identifies most valuable examples to label next</td>
+                                <td>Achieves accuracy with fewer labels</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Auto-labeling</strong></td>
+                                <td>Fully automated for high-confidence predictions</td>
+                                <td>Dramatically reduces workload</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Model-Assisted</strong></td>
+                                <td>Real-time suggestions as annotator works</td>
+                                <td>Speeds decisions, improves consistency</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>📈 Pre-labeling Workflow</h3>
+                <div class="code-block">
+<pre>1. INITIAL MODEL
+   └── Train basic model on small human-labeled set
+
+2. PRE-LABEL
+   └── Run model on unlabeled data
+   └── Attach confidence scores to predictions
+
+3. HUMAN REVIEW
+   └── High confidence (>95%): Quick verify (accept/reject)
+   └── Medium (70-95%): Careful review and correction
+   └── Low (<70%): Full manual annotation
+
+4. FEEDBACK LOOP
+   └── Corrections improve the model
+   └── Better model → Better pre-labels → Faster annotation</pre>
+                </div>
+
+                <h3>⚡ Efficiency Comparison</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Without Pre-labeling</th>
+                                <th>With Pre-labeling</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Annotator sees blank image</td>
+                                <td>Sees image + "Dog (92% confidence)"</td>
+                            </tr>
+                            <tr>
+                                <td>Must identify object from scratch</td>
+                                <td>Verifies: "Yes, this is a dog" ✓</td>
+                            </tr>
+                            <tr>
+                                <td>~10 seconds per image</td>
+                                <td>~3 seconds per image</td>
+                            </tr>
+                            <tr>
+                                <td>360 images/hour</td>
+                                <td>1,200 images/hour</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="highlight-box warning">
+                    <h4>⚠️ Automation Bias Risk</h4>
+                    <p>Annotators may over-trust machine suggestions and miss errors. Mitigation: randomly hide confidence scores, include "trap" examples with wrong pre-labels, and regularly audit auto-accepted labels.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Part 9 -->
+        <section class="part" id="part9">
+            <div class="part-header">
+                <div>
+                    <span class="part-number">Part 9</span>
+                    <h2>Popular Annotation Tools</h2>
+                </div>
+            </div>
+            <div class="part-content">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tool</th>
+                                <th>Type</th>
+                                <th>Best For</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Labelbox</strong></td>
+                                <td>Commercial</td>
+                                <td>Enterprise-scale image and video projects</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Scale AI</strong></td>
+                                <td>Commercial</td>
+                                <td>High-volume, managed annotation services</td>
+                            </tr>
+                            <tr>
+                                <td><strong>CVAT</strong></td>
+                                <td>Open Source</td>
+                                <td>Computer vision, image, and video annotation</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Label Studio</strong></td>
+                                <td>Open Source</td>
+                                <td>Multi-modal (text, image, audio, video)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Prodigy</strong></td>
+                                <td>Commercial</td>
+                                <td>Efficiency-focused NLP annotation</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Amazon SageMaker Ground Truth</strong></td>
+                                <td>Cloud-based</td>
+                                <td>AWS-integrated workflows</td>
+                            </tr>
+                            <tr>
+                                <td><strong>V7 (Darwin)</strong></td>
+                                <td>Commercial</td>
+                                <td>Medical imaging and video</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Part 10 -->
+        <section class="part" id="part10">
+            <div class="part-header">
+                <div>
+                    <span class="part-number">Part 10</span>
+                    <h2>Career Paths in Annotation</h2>
+                </div>
+            </div>
+            <div class="part-content">
+                <p>Data annotation is a core component of the Machine Learning field, offering a clear progression path:</p>
+
+                <div class="career-path">
+                    <div class="career-level">
+                        <span class="level-label">Entry Level</span>
+                        <span class="level-label">Mid Level</span>
+                        <span class="level-label">Senior Level</span>
+                    </div>
+                    <div class="career-level">
+                        <span>Data Annotator</span>
+                        <span>→ QA Reviewer</span>
+                        <span>→ QA Lead</span>
+                    </div>
+                    <div class="career-level">
+                        <span></span>
+                        <span>→ Team Lead</span>
+                        <span>→ Project Manager</span>
+                    </div>
+                    <div class="career-level">
+                        <span></span>
+                        <span>→ Annotation Specialist</span>
+                        <span>→ Annotation Manager</span>
+                    </div>
+                    <div class="career-level">
+                        <span></span>
+                        <span></span>
+                        <span>→ Operations Manager</span>
+                    </div>
+                    <div class="career-level">
+                        <span></span>
+                        <span></span>
+                        <span>→ ML Data Strategist</span>
+                    </div>
+                </div>
+
+                <h3>📈 Skills Progression</h3>
+                <ul>
+                    <li><strong>Annotator:</strong> Speed, accuracy, strict adherence to guidelines</li>
+                    <li><strong>QA Reviewer:</strong> Attention to detail, constructive feedback, metric analysis</li>
+                    <li><strong>Team Lead:</strong> People management, training, workflow optimization</li>
+                    <li><strong>Manager/Strategist:</strong> Client communication, project planning, process design</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Part 11 -->
+        <section class="part" id="part11">
+            <div class="part-header">
+                <div>
+                    <span class="part-number">Part 11</span>
+                    <h2>Interview Preparation</h2>
+                </div>
+            </div>
+            <div class="part-content">
+                <h3>❓ Common Interview Questions</h3>
+
+                <h4>Basic Understanding</h4>
+                <ol>
+                    <li>What is data annotation and why is it important for ML?</li>
+                    <li>Explain the difference between classification and object detection.</li>
+                    <li>What is the difference between semantic and instance segmentation?</li>
+                    <li>What does IoU measure and what is a good score?</li>
+                </ol>
+
+                <h4>Practical Skills</h4>
+                <ol start="5">
+                    <li>How would you handle an ambiguous image that doesn't fit the guidelines?</li>
+                    <li>Describe a situation where you maintained quality under time pressure.</li>
+                    <li>How do you ensure consistency when labeling thousands of similar items?</li>
+                    <li>What would you do if you disagreed with the annotation guidelines?</li>
+                </ol>
+
+                <h4>Quality Focus</h4>
+                <ol start="9">
+                    <li>How would you calculate Inter-Annotator Agreement?</li>
+                    <li>What steps would you take if your accuracy dropped?</li>
+                    <li>How do you prioritize speed vs. quality in a new project?</li>
+                </ol>
+
+                <h4>Scenario-Based</h4>
+                <ol start="12">
+                    <li><strong>You're labeling images of cars. You see a toy car. Do you label it?</strong><br>
+                        <em>Answer: Check the SOP—this is an edge case.</em></li>
+                    <li><strong>An object is 50% occluded. How do you annotate it?</strong><br>
+                        <em>Answer: Follow project-specific occlusion rules.</em></li>
+                    <li><strong>Two objects are overlapping. How do you draw bounding boxes?</strong><br>
+                        <em>Answer: Draw separate boxes; each object gets its own annotation.</em></li>
+                </ol>
+
+                <h3>⭐ What Makes a Good Annotator</h3>
+                <ul class="checklist">
+                    <li><strong>Attention to detail:</strong> Catching small errors others miss</li>
+                    <li><strong>Consistency:</strong> Same standards across thousands of items</li>
+                    <li><strong>Patience and Stamina:</strong> Repetitive work requires endurance</li>
+                    <li><strong>Adaptability:</strong> Guidelines change; adjust quickly</li>
+                    <li><strong>Communication:</strong> Flagging edge cases and asking questions</li>
+                    <li><strong>Speed with Accuracy:</strong> Balance throughput and quality</li>
+                    <li><strong>Domain Knowledge:</strong> Understanding context (medical, automotive, etc.)</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Part 12 -->
+        <section class="part" id="part12">
+            <div class="part-header">
+                <div>
+                    <span class="part-number">Part 12</span>
+                    <h2>The Bigger Picture — Annotation in the ML Pipeline</h2>
+                </div>
+            </div>
+            <div class="part-content">
+                <p>Data annotation is a crucial, non-negotiable step in the Machine Learning lifecycle:</p>
+
+                <div class="pipeline">
+                    <div class="pipeline-step">
+                        <strong>Raw Data</strong><br>
+                        <small>Images, Text, Audio</small>
+                    </div>
+                    <span class="pipeline-arrow">→</span>
+                    <div class="pipeline-step highlight">
+                        <strong>Annotation</strong><br>
+                        <small>⬆️ Your Role</small>
+                    </div>
+                    <span class="pipeline-arrow">→</span>
+                    <div class="pipeline-step">
+                        <strong>Model Training</strong><br>
+                        <small>AI Learns Patterns</small>
+                    </div>
+                    <span class="pipeline-arrow">→</span>
+                    <div class="pipeline-step">
+                        <strong>Evaluation</strong><br>
+                        <small>Test Accuracy</small>
+                    </div>
+                    <span class="pipeline-arrow">→</span>
+                    <div class="pipeline-step">
+                        <strong>Deployment</strong><br>
+                        <small>Real-World Use</small>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <h4>Key Insight</h4>
+                    <p><strong>Bad data = Bad AI.</strong> If annotations are inconsistent, incomplete, or incorrect, the model learns wrong patterns, leading to poor real-world performance. You are not just labeling data; you are teaching the intelligence that powers the entire system.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Part 13 -->
+        <section class="part" id="part13">
+            <div class="part-header">
+                <div>
+                    <span class="part-number">Part 13</span>
+                    <h2>Recommended Learning Resources</h2>
+                </div>
+            </div>
+            <div class="part-content">
+                <h3>🎓 Free Courses</h3>
+                <div class="resource-grid">
+                    <div class="resource-card">
+                        <h4>AI For Everyone</h4>
+                        <p>by Andrew Ng — Understanding the high-level business context of AI.</p>
+                        <a href="https://www.coursera.org/learn/ai-for-everyone" target="_blank">coursera.org →</a>
+                    </div>
+                    <div class="resource-card">
+                        <h4>ML Crash Course</h4>
+                        <p>by Google — Fundamentals of Machine Learning.</p>
+                        <a href="https://developers.google.com/machine-learning/crash-course" target="_blank">developers.google.com →</a>
+                    </div>
+                </div>
+
+                <h3>📚 Documentation & Guides</h3>
+                <div class="resource-grid">
+                    <div class="resource-card">
+                        <h4>Labelbox Academy</h4>
+                        <p>Free, structured training on annotation principles and tools.</p>
+                        <a href="https://labelbox.com/academy/" target="_blank">labelbox.com/academy →</a>
+                    </div>
+                    <div class="resource-card">
+                        <h4>Scale AI Resources</h4>
+                        <p>Industry perspectives and best practices.</p>
+                        <a href="https://scale.com/resources" target="_blank">scale.com/resources →</a>
+                    </div>
+                    <div class="resource-card">
+                        <h4>CVAT Documentation</h4>
+                        <p>Hands-on guide for a popular open-source tool.</p>
+                        <a href="https://opencv.github.io/cvat/docs/" target="_blank">opencv.github.io/cvat →</a>
+                    </div>
+                </div>
+
+                <h3>📖 Reading</h3>
+                <div class="highlight-box">
+                    <p><strong>"Human-in-the-Loop Machine Learning"</strong> by Robert Monarch — A definitive text on the human role in the ML pipeline.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Part 14 -->
+        <section class="part" id="part14">
+            <div class="part-header">
+                <div>
+                    <span class="part-number">Part 14</span>
+                    <h2>Quick Reference Cheat Sheet</h2>
+                </div>
+            </div>
+            <div class="part-content">
+                <div class="quick-ref">
+                    <div class="quick-ref-card">
+                        <h4>📦 Annotation Types → Use Cases</h4>
+                        <div class="quick-ref-item">
+                            <span>Bounding Box</span>
+                            <span>Object detection</span>
+                        </div>
+                        <div class="quick-ref-item">
+                            <span>Polygon</span>
+                            <span>Precise boundaries</span>
+                        </div>
+                        <div class="quick-ref-item">
+                            <span>Semantic Segmentation</span>
+                            <span>Pixel classification</span>
+                        </div>
+                        <div class="quick-ref-item">
+                            <span>Keypoints</span>
+                            <span>Pose estimation</span>
+                        </div>
+                        <div class="quick-ref-item">
+                            <span>NER</span>
+                            <span>Entity extraction</span>
+                        </div>
+                        <div class="quick-ref-item">
+                            <span>Transcription</span>
+                            <span>Speech-to-text</span>
+                        </div>
+                        <div class="quick-ref-item">
+                            <span>3D Cuboids</span>
+                            <span>Autonomous vehicles</span>
+                        </div>
+                    </div>
+
+                    <div class="quick-ref-card">
+                        <h4>📊 Quality Metrics</h4>
+                        <div class="quick-ref-item">
+                            <span>IoU</span>
+                            <span>Annotation accuracy</span>
+                        </div>
+                        <div class="quick-ref-item">
+                            <span>IAA</span>
+                            <span>Annotator consistency</span>
+                        </div>
+                        <div class="quick-ref-item">
+                            <span>Precision</span>
+                            <span>False positive rate</span>
+                        </div>
+                        <div class="quick-ref-item">
+                            <span>Recall</span>
+                            <span>False negative rate</span>
+                        </div>
+                    </div>
+
+                    <div class="quick-ref-card">
+                        <h4>🚨 Edge Case Protocol</h4>
+                        <div class="quick-ref-item">
+                            <span>1.</span>
+                            <span>Check SOP first</span>
+                        </div>
+                        <div class="quick-ref-item">
+                            <span>2.</span>
+                            <span>If unclear, flag for QA</span>
+                        </div>
+                        <div class="quick-ref-item">
+                            <span>3.</span>
+                            <span>Document your reasoning</span>
+                        </div>
+                        <div class="quick-ref-item">
+                            <span>4.</span>
+                            <span>Never guess—ask!</span>
+                        </div>
+                    </div>
+
+                    <div class="quick-ref-card">
+                        <h4>🔒 Privacy Quick Check</h4>
+                        <div class="quick-ref-item">
+                            <span>□</span>
+                            <span>Is there PII in this data?</span>
+                        </div>
+                        <div class="quick-ref-item">
+                            <span>□</span>
+                            <span>Following handling protocols?</span>
+                        </div>
+                        <div class="quick-ref-item">
+                            <span>□</span>
+                            <span>On approved device?</span>
+                        </div>
+                        <div class="quick-ref-item">
+                            <span>□</span>
+                            <span>Reported any concerns?</span>
+                        </div>
+                    </div>
+
+                    <div class="quick-ref-card">
+                        <h4>⚖️ Bias Awareness</h4>
+                        <div class="quick-ref-item">
+                            <span>□</span>
+                            <span>Labeling what I SEE?</span>
+                        </div>
+                        <div class="quick-ref-item">
+                            <span>□</span>
+                            <span>Consistent regardless of subject?</span>
+                        </div>
+                        <div class="quick-ref-item">
+                            <span>□</span>
+                            <span>Need diverse review?</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="highlight-box success">
+                    <h4>🎯 Final Advice</h4>
+                    <p>The best way to learn is by doing. Start by practicing with free tools like <strong>CVAT</strong> or <strong>Label Studio</strong>. Label 100 items, then critically review your own work against guidelines. This hands-on practice is invaluable.</p>
+                    <p style="margin-bottom: 0;"><strong>Remember:</strong> Every label you create contributes to teaching AI systems that may impact millions of people. Approach your work with care, consistency, and ethical awareness.</p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p><strong>Good luck on your annotation journey!</strong> 🚀</p>
+        <p class="version">Document Version: 2.0 | Last Updated: January 2026</p>
+    </footer>
+
+</body>
+</html>
